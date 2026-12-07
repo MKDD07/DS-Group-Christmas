@@ -486,36 +486,6 @@ function voucherPanel(isWin, t) {
                 }
             })
         }
-    } else if (!isWin) {
-        const bw = 128,
-            bh = 40;
-        rr(cx - bw - 8, by0, bw, bh, 14, '#6b7a99');
-        ptxt('HOME', cx - bw / 2 - 8, by0 + bh / 2 + 1, bw - 16, 14, '#fff', '#374157');
-        rr(cx + 8, by0, bw, bh, 14, '#35a626');
-        ptxt('PLAY AGAIN', cx + bw / 2 + 8, by0 + bh / 2 + 1, bw - 16, 14, '#fff', '#1d6b14');
-        if (age > 12) {
-            BT.push({
-                id: 'vh',
-                x: cx - bw - 8,
-                y: by0,
-                w: bw,
-                h: bh,
-                fn: () => {
-                    claimStep = 0;
-                    goMenu()
-                }
-            }, {
-                id: 'vr',
-                x: cx + 8,
-                y: by0,
-                w: bw,
-                h: bh,
-                fn: () => {
-                    claimStep = 0;
-                    newRun()
-                }
-            })
-        }
     }
     if (age > 12) {
         if (isWin && claimStep == 0) {

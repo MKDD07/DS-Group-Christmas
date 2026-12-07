@@ -11,8 +11,8 @@ let inv = 0,
     hint = 300,
     snow = true;
 const T = 40,
-    VW = 360,
-    VH = 640,
+    VW = 360;
+let VH = 640,
     GY = VH - 2 * T;
 const ROWS = LEVEL.length,
     COLS = Math.max(...LEVEL.map(r => r.length));
@@ -23,12 +23,25 @@ const cv = document.getElementById('c'),
 cv.width = VW * DPR;
 cv.height = VH * DPR;
 const app = document.getElementById('app');
+let LM, LF;
 
 function fit() {
-    const s = Math.min(innerWidth / 360, innerHeight / 640);
+    const iw = innerWidth,
+        ih = innerHeight,
+        tall = ih / iw > 640 / 360,
+        s = tall ? iw / 360 : Math.min(iw / 360, ih / 640),
+        nv = tall ? Math.max(640, Math.round(ih / s)) : 640;
+    if (nv != VH) {
+        VH = nv;
+        GY = VH - 2 * T;
+        cv.height = VH * DPR;
+        app.style.height = VH + 'px';
+        if (LM) mkLayers()
+    }
     app.style.transform = `scale(${s}) translate(-50%,-50%)`
 }
 addEventListener('resize', fit);
+if (window.visualViewport) visualViewport.addEventListener('resize', fit);
 fit();
 /* ---- input ---- */
 const K = {
@@ -64,8 +77,6 @@ addEventListener('keyup', e => {
     if (k) K[k] = 0
 });
 [
-    ['L', 'l'],
-    ['R', 'r'],
     ['D', 'd'],
     ['J', 'j']
 ].forEach(([id, k]) => {
@@ -416,7 +427,7 @@ function update() {
         if (P.land ? P.t - P.land > 58 : P.y > ROWS * T + 120) respawn();
         return
     }
-    const ax = K.r - K.l,
+    const ax = (K.r - K.l) || 1,
         sp = K.d ? 4.6 : 2.8;
     P.vx += (ax * sp - P.vx) * (P.on ? .25 : .1);
     if (ax) P.face = ax;
@@ -508,8 +519,6 @@ function layer(w, fn) {
         w
     }
 }
-let LM, LF;
-
 function mkLayers() {
     LM = layer(720, (x, w) => {
         const R = rng(21),
